@@ -1,0 +1,42 @@
+name: 'crypto_dbt'
+version: '1.0.0'
+config-version: 2
+
+profile: 'crypto_dbt'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  crypto_dbt:
+
+    silver:
+      +schema: silver
+
+      staging:
+        +materialized: ephemeral
+
+      business:
+        +materialized: view
+
+    gold:
+      +schema: gold
+      +materialized: table
+      +file_format: delta
+      +location_root: "s3://crypto-market-intelligence-yash/gold"
+      +include_full_name_in_path: false
+
+      dimensions:
+        +materialized: table
+
+      facts:
+        +materialized: incremental
+        +incremental_strategy: merge

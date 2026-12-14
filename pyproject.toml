@@ -1,0 +1,32 @@
+[project]
+name = "crypto-data-engineering-end-to-end-project"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Yash Malviya", email = "yashmalviya0011@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "boto3>=1.44.23",
+    "dbt-core>=1.12.7",
+    "dbt-databricks>=1.13.1",
+    "deltalake>=1.7.0",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+]
+
+[project.scripts]
+crypto-data-engineering-end-to-end-project = "crypto_data_engineering_end_to_end_project:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]

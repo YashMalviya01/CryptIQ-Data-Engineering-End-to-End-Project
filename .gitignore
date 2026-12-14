@@ -1,0 +1,70 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+profiles.yml
+credentials
+credentials.json
+secrets.json
+secrets/
+.aws/
+.databrickscfg
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Airflow
+airflow/logs/
+airflow/airflow.db
+airflow/webserver_config.py
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Databricks
+.databricks/
+
+# Local data
+data/raw/
+data/processed/
+
+# Frontend
+node_modules/
+dist/
+.vercel/
+
+# macOS
+.DS_Store
+
+# Airflow dashboard publisher environment
+airflow/publisher/.venv/
+aws/lambda/*.zip
+
+# Generated deployment dependencies
+aws/lambda/package/
+
+# Backup files
+*.bak
+
+# Generated Airflow configuration
+airflow/config/airflow.cfg

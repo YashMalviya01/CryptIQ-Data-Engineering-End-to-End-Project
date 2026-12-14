@@ -1,0 +1,103 @@
+version: 2
+sources:
+- name: bronze
+  database: crypto
+  schema: bronze
+  description: Raw CoinGecko API payloads ingested using PySpark.
+  tables:
+  - name: coin_markets
+    description: Raw cryptocurrency market snapshots.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+      - unique
+    - name: raw_json
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: bronze_loaded_at
+      data_tests:
+      - not_null
+  - name: global_market
+    description: Raw global cryptocurrency market statistics.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+      - unique
+    - name: raw_json
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: bronze_loaded_at
+      data_tests:
+      - not_null
+  - name: categories
+    description: Raw cryptocurrency category performance.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+      - unique
+    - name: raw_json
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: bronze_loaded_at
+      data_tests:
+      - not_null
+  - name: exchanges
+    description: Raw cryptocurrency exchange information.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+      - unique
+    - name: raw_json
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: bronze_loaded_at
+      data_tests:
+      - not_null
+  - name: trending
+    description: Raw trending cryptocurrency search data.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+      - unique
+    - name: raw_json
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: bronze_loaded_at
+      data_tests:
+      - not_null
+  - name: coin_metadata
+    description: Raw cryptocurrency reference information.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+      - unique
+    - name: raw_json
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: bronze_loaded_at
+      data_tests:
+      - not_null

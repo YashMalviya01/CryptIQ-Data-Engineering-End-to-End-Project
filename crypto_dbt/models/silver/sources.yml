@@ -1,0 +1,113 @@
+version: 2
+sources:
+- name: silver
+  database: crypto
+  schema: silver
+  description: Structured cryptocurrency data transformed using PySpark.
+  tables:
+  - name: coin_markets
+    description: Historical cryptocurrency market observations.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: snapshot_date
+      data_tests:
+      - not_null
+    - name: silver_loaded_at
+      data_tests:
+      - not_null
+    - name: coin_id
+      data_tests:
+      - not_null
+  - name: global_market
+    description: Structured global market statistics.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+      - unique
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: snapshot_date
+      data_tests:
+      - not_null
+    - name: silver_loaded_at
+      data_tests:
+      - not_null
+  - name: categories
+    description: Historical cryptocurrency category metrics.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: snapshot_date
+      data_tests:
+      - not_null
+    - name: silver_loaded_at
+      data_tests:
+      - not_null
+    - name: category_id
+      data_tests:
+      - not_null
+  - name: exchanges
+    description: Structured exchange information and trading volumes.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: snapshot_date
+      data_tests:
+      - not_null
+    - name: silver_loaded_at
+      data_tests:
+      - not_null
+    - name: exchange_id
+      data_tests:
+      - not_null
+  - name: trending
+    description: Historical trending cryptocurrency observations.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: snapshot_date
+      data_tests:
+      - not_null
+    - name: silver_loaded_at
+      data_tests:
+      - not_null
+    - name: coin_id
+      data_tests:
+      - not_null
+  - name: coin_metadata
+    description: Cryptocurrency reference data and historical snapshots.
+    columns:
+    - name: source_file
+      data_tests:
+      - not_null
+    - name: ingested_at
+      data_tests:
+      - not_null
+    - name: snapshot_date
+      data_tests:
+      - not_null
+    - name: silver_loaded_at
+      data_tests:
+      - not_null
+    - name: coin_id
+      data_tests:
+      - not_null

@@ -1,0 +1,205 @@
+version: 2
+models:
+- name: fact_coin_market
+  columns:
+  - name: market_snapshot_id
+    data_tests:
+    - not_null
+    - unique
+  - name: date_key
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_date'') }}'
+          field: date_key
+  - name: snapshot_date
+    data_tests:
+    - not_null
+  - name: coin_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_coins'') }}'
+          field: coin_id
+  - name: market_momentum
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Bullish
+          - Bearish
+          - Neutral
+          - Unknown
+- name: fact_global_market
+  columns:
+  - name: global_snapshot_id
+    data_tests:
+    - not_null
+    - unique
+  - name: date_key
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_date'') }}'
+          field: date_key
+  - name: snapshot_date
+    data_tests:
+    - not_null
+  - name: global_market_momentum
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Bullish
+          - Bearish
+          - Neutral
+          - Unknown
+- name: fact_category_performance
+  columns:
+  - name: category_snapshot_id
+    data_tests:
+    - not_null
+    - unique
+  - name: date_key
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_date'') }}'
+          field: date_key
+  - name: snapshot_date
+    data_tests:
+    - not_null
+  - name: category_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_categories'') }}'
+          field: category_id
+  - name: category_performance
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Strong Growth
+          - Growth
+          - Strong Decline
+          - Decline
+          - Stable
+          - Unknown
+- name: fact_exchange_volume
+  columns:
+  - name: exchange_snapshot_id
+    data_tests:
+    - not_null
+    - unique
+  - name: date_key
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_date'') }}'
+          field: date_key
+  - name: snapshot_date
+    data_tests:
+    - not_null
+  - name: exchange_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_exchanges'') }}'
+          field: exchange_id
+  - name: trust_classification
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - High
+          - Medium
+          - Low
+          - Unknown
+- name: fact_trending_coins
+  columns:
+  - name: trending_snapshot_id
+    data_tests:
+    - not_null
+    - unique
+  - name: date_key
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_date'') }}'
+          field: date_key
+  - name: snapshot_date
+    data_tests:
+    - not_null
+  - name: coin_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_coins'') }}'
+          field: coin_id
+  - name: trending_classification
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Top 3
+          - Top 10
+          - Other Trending
+          - Unknown
+  - name: market_momentum
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Bullish
+          - Bearish
+          - Neutral
+          - Unknown
+- name: fact_daily_coin_performance
+  columns:
+  - name: daily_coin_id
+    data_tests:
+    - not_null
+    - unique
+  - name: date_key
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_date'') }}'
+          field: date_key
+  - name: snapshot_date
+    data_tests:
+    - not_null
+  - name: coin_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: '{{ ref(''dim_coins'') }}'
+          field: coin_id
+  - name: market_momentum
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Bullish
+          - Bearish
+          - Neutral
+          - Unknown
