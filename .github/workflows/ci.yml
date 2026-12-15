@@ -1,4 +1,3 @@
-
 name: CRYPTIQ CI
 
 on:
@@ -329,3 +328,65 @@ jobs:
           fi
 
           echo "Credential pattern check: PASS"
+
+  # =====================================================
+  # 6. Gitleaks secret scanning
+  # =====================================================
+
+  secret-scanning:
+    name: Gitleaks Secret Scanning
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout complete repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+          cache: false
+
+      - name: Install Gitleaks
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Gitleaks installation
+        run: gitleaks version
+
+      - name: Verify scanning configuration
+        run: |
+          test -f .gitleaks.toml
+          test -f .gitleaksignore
+
+      - name: Scan complete Git history
+        run: |
+          gitleaks git . \
+            --config .gitleaks.toml \
+            --redact=100 \
+            --log-opts="--all" \
+            --verbose
+
+      - name: Scan current committed files
+        shell: bash
+        run: |
+          SCAN_DIR=$(mktemp -d)
+          trap 'rm -rf "$SCAN_DIR"' EXIT
+
+          git archive HEAD | tar -x -C "$SCAN_DIR"
+
+          gitleaks dir "$SCAN_DIR" \
+            --config .gitleaks.toml \
+            --redact=100 \
+            --verbose
+
+      - name: Confirm successful security validation
+        run: |
+          echo "Git history scan: PASS"
+          echo "Committed files scan: PASS"
+          echo "Gitleaks security validation completed."

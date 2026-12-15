@@ -1,0 +1,20 @@
+title = "CRYPTIQ Secret Scanning Configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Verified category trading volume column identifier"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(^|/)dashboard/frontend/src/pages/Categories\.jsx$''']
+regexes = ['''^volume_24h_usd$''']
+
+[[allowlists]]
+description = "Verified exchange trading volume column identifier"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(^|/)dashboard/frontend/src/pages/Exchanges\.jsx$''']
+regexes = ['''^trade_volume_24h_btc$''']
