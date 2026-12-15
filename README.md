@@ -13,6 +13,8 @@
 
 ## Project Overview
 
+Live Dashboard Link - https://crypto-data-engineering-end-to-end.vercel.app/
+
 CRYPTIQ is an end-to-end cryptocurrency market intelligence platform that transforms live cryptocurrency API data into validated, analytics-ready datasets through a cloud-based Medallion architecture.
 
 The platform integrates serverless ingestion, distributed data processing, incremental transformations, dimensional modeling, workflow orchestration, automated data quality validation, secure data publication, and an interactive analytics dashboard.
