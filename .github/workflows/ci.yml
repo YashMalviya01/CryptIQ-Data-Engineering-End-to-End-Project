@@ -1,0 +1,331 @@
+
+name: CRYPTIQ CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  # =====================================================
+  # 1. Python validation
+  # =====================================================
+
+  python-validation:
+    name: Python Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --locked --python 3.12
+
+      - name: Validate Python syntax
+        run: |
+          uv run --no-sync python -m compileall -q \
+            src \
+            aws/lambda \
+            airflow/dags \
+            dashboard/backend
+
+      - name: Check critical Python errors
+        run: |
+          uv run --no-sync ruff check \
+            src \
+            aws/lambda \
+            airflow/dags \
+            dashboard/backend \
+            --select E9,F63,F7,F82
+
+  # =====================================================
+  # 2. dbt validation
+  # =====================================================
+
+  dbt-validation:
+    name: dbt Project Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --locked --python 3.12
+
+      - name: Create isolated CI profile
+        run: |
+          mkdir -p /tmp/dbt-ci
+
+          cat > /tmp/dbt-ci/profiles.yml <<'EOF'
+          crypto_dbt:
+            target: ci
+            outputs:
+              ci:
+                type: databricks
+                catalog: crypto
+                schema: gold
+                host: ci-placeholder.cloud.databricks.com
+                http_path: /sql/1.0/warehouses/placeholder
+                token: ci-placeholder
+                threads: 4
+          EOF
+
+      - name: Validate dbt project
+        run: |
+          uv run --no-sync dbt parse \
+            --project-dir crypto_dbt \
+            --profiles-dir /tmp/dbt-ci \
+            --target ci \
+            --no-partial-parse
+
+  # =====================================================
+  # 3. Databricks notebook validation
+  # =====================================================
+
+  notebook-validation:
+    name: Databricks Notebook Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate notebook structure and syntax
+        run: |
+          python - <<'PY'
+          import ast
+          import json
+          from pathlib import Path
+
+          notebooks = sorted(
+              Path("databricks").rglob("*.ipynb")
+          )
+
+          if not notebooks:
+              raise RuntimeError("No notebooks found")
+
+          checked_cells = 0
+          skipped_cells = 0
+
+          for notebook in notebooks:
+              data = json.loads(
+                  notebook.read_text(encoding="utf-8")
+              )
+
+              if not isinstance(data.get("cells"), list):
+                  raise ValueError(
+                      f"Invalid notebook: {notebook}"
+                  )
+
+              for index, cell in enumerate(data["cells"]):
+                  if cell.get("cell_type") != "code":
+                      continue
+
+                  source = cell.get("source", "")
+
+                  if isinstance(source, list):
+                      source = "".join(source)
+
+                  if not source.strip():
+                      continue
+
+                  if any(
+                      line.lstrip().startswith(("%", "!", "?"))
+                      for line in source.splitlines()
+                  ):
+                      skipped_cells += 1
+                      continue
+
+                  try:
+                      ast.parse(source)
+                  except SyntaxError as exc:
+                      raise SyntaxError(
+                          f"{notebook}, cell {index + 1}: {exc}"
+                      ) from exc
+
+                  checked_cells += 1
+
+              print(f"PASS: {notebook}")
+
+          print(f"Notebooks validated: {len(notebooks)}")
+          print(f"Python cells checked: {checked_cells}")
+          print(f"Magic-command cells skipped: {skipped_cells}")
+          PY
+
+  # =====================================================
+  # 4. Frontend validation
+  # =====================================================
+
+  frontend-validation:
+    name: React Production Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: dashboard/frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: dashboard/frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Validate API syntax
+        run: node --check api/dashboard.js
+
+      - name: Build production frontend
+        run: npm run build
+
+      - name: Verify build output
+        run: test -f dist/index.html
+
+  # =====================================================
+  # 5. Repository security validation
+  # =====================================================
+
+  security-validation:
+    name: Repository Security Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check forbidden tracked files
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          from pathlib import PurePosixPath
+
+          files = subprocess.check_output(
+              ["git", "ls-files", "-z"]
+          ).decode().split("\0")
+
+          forbidden = []
+
+          for file in files:
+              if not file:
+                  continue
+
+              path = PurePosixPath(file)
+              name = path.name
+
+              sensitive_env = (
+                  name == ".env"
+                  or name.startswith(".env.")
+              ) and name != ".env.example"
+
+              sensitive_file = name in {
+                  "profiles.yml",
+                  "credentials.json",
+                  "secrets.json",
+                  ".databrickscfg",
+                  "airflow.cfg",
+              }
+
+              generated_directory = any(
+                  part in {
+                      ".venv",
+                      "node_modules",
+                      ".aws",
+                      ".vercel",
+                  }
+                  for part in path.parts
+              )
+
+              generated_package = file.startswith(
+                  "aws/lambda/package/"
+              )
+
+              sensitive_extension = path.suffix in {
+                  ".pem",
+                  ".key",
+                  ".bak",
+              }
+
+              if (
+                  sensitive_env
+                  or sensitive_file
+                  or generated_directory
+                  or generated_package
+                  or sensitive_extension
+              ):
+                  forbidden.append(file)
+
+          if forbidden:
+              print("Forbidden tracked files:")
+              for file in forbidden:
+                  print(file)
+              raise SystemExit(1)
+
+          print("Tracked file security check: PASS")
+          PY
+
+      - name: Check common credential patterns
+        shell: bash
+        run: |
+          set +e
+
+          git grep -IlE \
+            'AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|dapi[a-fA-F0-9]{32}|github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9]{36}' \
+            -- . ':!.github/workflows/ci.yml'
+
+          result=$?
+
+          set -e
+
+          if [ "$result" -eq 0 ]; then
+            echo "Potential credentials detected."
+            exit 1
+          elif [ "$result" -ne 1 ]; then
+            echo "Credential check failed to execute."
+            exit 1
+          fi
+
+          echo "Credential pattern check: PASS"
