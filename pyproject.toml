@@ -1,7 +1,7 @@
 [project]
 name = "crypto-data-engineering-end-to-end-project"
 version = "0.1.0"
-description = "Add your description here"
+description = "CRYPTIQ: End-to-end cryptocurrency market intelligence platform using AWS, Databricks, dbt, Airflow, and React."
 readme = "README.md"
 authors = [
     { name = "Yash Malviya", email = "yashmalviya0011@gmail.com" }

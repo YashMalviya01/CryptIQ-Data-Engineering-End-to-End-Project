@@ -68,3 +68,6 @@ aws/lambda/package/
 
 # Generated Airflow configuration
 airflow/config/airflow.cfg
+
+# Local dbt user metadata
+.user.yml

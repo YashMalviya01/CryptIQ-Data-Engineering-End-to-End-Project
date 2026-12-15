@@ -1,16 +1,13 @@
-FROM apache/airflow:3.4.0-python3.12
+FROM apache/airflow:3.4.0-python3.13
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /uvx /usr/local/bin/
+USER airflow
 
-COPY requirements.txt /requirements.txt
-COPY requirements-dbt.txt /requirements-dbt.txt
+COPY --chown=airflow:root requirements.txt /tmp/requirements.txt
+COPY --chown=airflow:root requirements-dbt.txt /tmp/requirements-dbt.txt
 
-RUN uv pip install --system \
+RUN pip install --no-cache-dir \
     "apache-airflow==3.4.0" \
-    -r /requirements.txt
+    -r /tmp/requirements.txt \
+    -r /tmp/requirements-dbt.txt
 
-RUN uv venv /home/airflow/dbt-env \
-    && uv pip install \
-    --python /home/airflow/dbt-env/bin/python \
-    -r /requirements-dbt.txt
-
+RUN pip check
