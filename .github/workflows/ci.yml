@@ -57,6 +57,11 @@ jobs:
             dashboard/backend \
             --select E9,F63,F7,F82
 
+      # NEW STEP
+      - name: Run backend safeguard tests
+        run: |
+          uv run --no-sync python -m pytest tests/ -v --tb=short
+
   # =====================================================
   # 2. dbt validation
   # =====================================================
